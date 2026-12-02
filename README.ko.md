@@ -358,5 +358,18 @@ Manager에서 `Prompt Assistant`를 검색하여 `Install`을 클릭하세요.
 * **xFlow-API Aggregation**: [xFlow API 신청](https://api.xflow.cc/register?aff=Z063)
   `다양한 모델(Gemini, Grok, ChatGPT...)을 단일 API 키로 이용 가능하며 네트워크 이슈로부터 자유롭습니다.`
 
+## **🌱 이 프로젝트에 대해**
+
+이 프로젝트는 원본 [yawiii/ComfyUI-Prompt-Assistant](https://github.com/yawiii/ComfyUI-Prompt-Assistant) 를 기반으로 유지보수하는 포크입니다.
+
+원본은 오랫동안 업데이트되지 않아 최신 ComfyUI 프론트엔드에서 호환성 문제가 있습니다(PrimeVue 제거 이후 설정 화면의 플러그인 대화상자가 겹쳐 클릭되지 않고, 드롭다운 텍스트가 중복되는 등). 이 저장소는 기존 기능을 모두 유지하면서 호환성 수정과 소규모 기능 추가를 진행했습니다.
+
+- 수정: 최신 ComfyUI 프론트엔드 대응(PrimeVue 변수와 구조 스타일을 보완하는 호환 레이어)
+- 수정: 대화상자, 드롭다운, 컨텍스트 메뉴를 호스트 플로팅 레이어에 마운트해 클릭과 쌓임순서 복구
+- 수정: 설정 페이지 드롭다운에서 텍스트가 두 번 표시되는 문제
+- 추가: API 매니저에서 DeepSeek 서비스 지원
+
+원본 업데이트도 계속 주시하며, 새 버전이 발표되면 우선 이 프로젝트에 반영합니다. 원본의 설계와 구현의 저작권은 원 작성자에게 있습니다.
+
 ## **🎀 도움을 주신 분들**
 V2.0.0 규칙 템플릿에 도움을 주신 커뮤니티 분들께 감사드립니다: Adan, CJL, Normandy
