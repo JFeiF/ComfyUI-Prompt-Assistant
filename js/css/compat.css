@@ -1,0 +1,600 @@
+/**
+ * Prompt Assistant - ComfyUI 新版前端兼容层
+ *
+ * 背景：
+ *   ComfyUI_frontend 1.60.x 已移除 PrimeVue（改为 Tailwind + Reka UI），
+ *   插件历史样式依赖 PrimeVue 的 --p-* 主题变量与 .p-* 结构类，
+ *   缺失时会退化成透明背景、无边框、无按钮底色、原生 select 外露等“层级重叠”。
+ *
+ * 本文件提供三件事：
+ *   1. --p-* 变量映射（优先沿用 ComfyUI 自身的 legacy 变量，自动跟随主题）
+ *   2. 少量 .p-* 结构兜底样式（仅在新前端缺失时生效，旧前端会被真 PrimeVue 的规则覆盖）
+ *   3. 统一浮层挂载层 .pa-overlay-layer 与设置项行容器 .pa-setting-row
+ *
+ * 加载顺序：由 utils/resourceManager.js 最先加载本文件，
+ *           因此后续 common/assistant/popup/uiComponents.css 中的规则优先。
+ */
+
+/* =========================================================
+   1. PrimeVue 主题变量映射
+   ========================================================= */
+
+.pa-theme,
+.pa-settings-root,
+.pa-overlay-layer,
+.pa-setting-row,
+.promptwidget-settings-row,
+.prompt-assistant-container {
+    /* ---- 文本 / 内容表面 ---- */
+    --p-text-color: var(--input-text, var(--foreground, #e8e8e8));
+    --p-text-muted-color: var(--descrip-text, var(--muted-foreground, #9a9a9a));
+    --p-content-background: var(--comfy-menu-bg, var(--background, #1f1f1f));
+    --p-content-border-color: var(--border-color, var(--border, #3a3a3a));
+    --p-panel-border-color: var(--border-color, var(--border, #3a3a3a));
+    --p-divider-border-color: var(--border-color, var(--border, #3a3a3a));
+    --p-divider-color: var(--input-text, var(--foreground, #e8e8e8));
+
+    /* ---- 主色（跟随 ComfyUI accent） ---- */
+    --p-primary-color: var(--primary, #4b8bf5);
+    --p-primary-hover-color: #3d79d8;
+    --p-primary-hover-color: color-mix(in srgb, var(--primary, #4b8bf5) 84%, #000000);
+    --p-primary-500: var(--primary, #4b8bf5);
+    --p-primary-400: #6ba4f8;
+    --p-primary-400: color-mix(in srgb, var(--primary, #4b8bf5) 70%, #ffffff);
+    --p-primary-100: rgba(75, 139, 245, 0.24);
+    --p-primary-100: color-mix(in srgb, var(--primary, #4b8bf5) 24%, transparent);
+
+    /* ---- 语义色 ---- */
+    --p-green-500: #22c55e;
+    --p-green-600: #16a34a;
+    --p-orange-500: #f59e0b;
+    --p-red-400: #f87171;
+    --p-red-500: var(--destructive, #ef4444);
+    --p-red-600: #dc2626;
+
+    /* ---- 中性色阶 ---- */
+    --p-surface-0: var(--comfy-menu-bg, var(--background, #171717));
+    --p-surface-50: var(--secondary-background, var(--secondary, #262626));
+    --p-surface-100: var(--secondary-background-hover, var(--accent, #333333));
+    --p-surface-400: var(--descrip-text, var(--muted-foreground, #8a8a8a));
+    --p-surface-700: var(--border-color, var(--border, #454545));
+
+    /* ---- 弹窗 ---- */
+    --p-dialog-background: var(--comfy-menu-bg, var(--background, #1f1f1f));
+    --p-dialog-border-color: var(--border-color, var(--border, #3a3a3a));
+    --p-dialog-color: var(--input-text, var(--foreground, #e8e8e8));
+    --p-dialog-header-color: var(--input-text, var(--foreground, #e8e8e8));
+    --p-dialog-header-padding: 1rem 1.5rem;
+    --p-dialog-border-radius: 12px;
+    --p-dialog-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+
+    /* ---- 按钮 ---- */
+    --p-button-primary-background: var(--primary, #4b8bf5);
+    --p-button-primary-border-color: var(--primary, #4b8bf5);
+    --p-button-primary-color: var(--primary-foreground, #ffffff);
+    --p-button-primary-hover-background: #3d79d8;
+    --p-button-primary-hover-background: color-mix(in srgb, var(--primary, #4b8bf5) 84%, #000000);
+    --p-button-primary-hover-border-color: var(--p-button-primary-hover-background);
+    --p-button-primary-hover-color: var(--primary-foreground, #ffffff);
+
+    --p-button-secondary-background: var(--secondary-background, var(--secondary, #2c2c2c));
+    --p-button-secondary-color: var(--input-text, var(--foreground, #e8e8e8));
+    --p-button-secondary-hover-background: var(--secondary-background-hover, var(--accent, #383838));
+
+    --p-button-text-primary-color: var(--primary, #4b8bf5);
+    --p-button-text-secondary-color: var(--descrip-text, var(--muted-foreground, #a0a0a0));
+    --p-button-text-secondary-hover-background: var(--secondary-background-hover, var(--accent, #333333));
+
+    --p-button-danger-background: var(--destructive, #e5484d);
+    --p-button-danger-border-color: var(--destructive, #e5484d);
+    --p-button-danger-color: #ffffff;
+    --p-button-danger-hover-background: #c93c41;
+    --p-button-danger-hover-background: color-mix(in srgb, var(--destructive, #e5484d) 86%, #000000);
+    --p-button-danger-hover-border-color: var(--p-button-danger-hover-background);
+    --p-button-danger-active-border-color: var(--p-button-danger-hover-border-color);
+
+    /* ---- 输入框 / 表单域 ---- */
+    --p-input-background: var(--comfy-input-bg, var(--input, #2b2b2b));
+    --p-inputtext-background: var(--comfy-input-bg, var(--input, #2b2b2b));
+    --p-inputtext-border-color: var(--border-color, var(--border, #3d3d3d));
+    --p-inputtext-border-radius: 8px;
+    --p-inputtext-color: var(--input-text, var(--foreground, #e8e8e8));
+    --p-inputtext-hover-border-color: var(--descrip-text, var(--muted-foreground, #7a7a7a));
+    --p-inputtext-focus-border-color: var(--primary, #4b8bf5);
+    --p-inputtext-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    --p-inputtext-focus-ring-shadow: 0 0 0 2px var(--p-primary-100);
+    --p-form-field-hover-border-color: var(--p-inputtext-hover-border-color);
+    --p-form-field-focus-border-color: var(--p-inputtext-focus-border-color);
+    --p-form-field-filled-hover-background: var(--secondary-background-hover, var(--accent, #333333));
+
+    /* ---- 下拉框 ---- */
+    --p-select-background: var(--comfy-input-bg, var(--input, #2b2b2b));
+    --p-select-border-color: var(--border-color, var(--border, #3d3d3d));
+    --p-select-border-radius: 8px;
+    --p-select-color: var(--input-text, var(--foreground, #e8e8e8));
+    --p-select-shadow: none;
+    --p-select-padding-x: 0.75rem;
+    --p-select-padding-y: 0.5rem;
+    --p-select-list-gap: 2px;
+    --p-select-overlay-background: var(--comfy-menu-bg, var(--background, #222222));
+    --p-select-overlay-border-color: var(--border-color, var(--border, #3a3a3a));
+    --p-select-overlay-border-radius: 8px;
+    --p-select-overlay-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    --p-select-option-border-radius: 6px;
+    --p-select-option-color: var(--input-text, var(--foreground, #e8e8e8));
+    --p-select-option-focus-background: var(--secondary-background-hover, var(--accent, #333333));
+    --p-select-option-focus-color: var(--input-text, var(--foreground, #ffffff));
+    --p-select-option-selected-background: var(--p-primary-100);
+    --p-select-option-selected-color: var(--primary, #6ba4f8);
+
+    /* ---- 列表 ---- */
+    --p-listbox-background: var(--comfy-menu-bg, var(--background, #222222));
+    --p-listbox-option-selected-color: var(--primary, #6ba4f8);
+    --p-list-item-color: var(--input-text, var(--foreground, #e8e8e8));
+    --p-list-item-padding: 0.5rem 0.75rem;
+    --p-list-padding: 0.25rem;
+    --p-list-option-focus-background: var(--secondary-background-hover, var(--accent, #333333));
+    --p-list-option-selected-focus-background: var(--secondary-background-hover, var(--accent, #3a3a3a));
+
+    /* ---- 复选框 ---- */
+    --p-checkbox-background: var(--comfy-input-bg, var(--input, #2b2b2b));
+    --p-checkbox-border-color: var(--border-color, var(--border, #4a4a4a));
+    --p-checkbox-border-radius: 4px;
+    --p-checkbox-hover-border-color: var(--primary, #4b8bf5);
+    --p-checkbox-checked-background: var(--primary, #4b8bf5);
+    --p-checkbox-checked-border-color: var(--primary, #4b8bf5);
+    --p-checkbox-checked-hover-background: var(--p-primary-hover-color);
+    --p-checkbox-checked-hover-border-color: var(--p-primary-hover-color);
+    --p-checkbox-icon-checked-color: var(--primary-foreground, #ffffff);
+
+    /* ---- 提示条 / 滚动条 ---- */
+    --p-message-info-background: var(--p-primary-100);
+    --p-message-info-border-color: var(--primary, #4b8bf5);
+    --p-message-info-color: var(--input-text, var(--foreground, #e8e8e8));
+    --p-message-success-color: var(--p-green-500);
+    --p-message-warn-color: var(--p-orange-500);
+    --p-message-error-color: var(--p-red-500);
+    --p-scrollpanel-bar-background: var(--border-color, var(--border, #4a4a4a));
+}
+
+/* =========================================================
+   2. .p-* 结构兜底（新前端没有 PrimeVue 时才有实际作用）
+   ========================================================= */
+
+.pa-theme .p-component,
+.pa-settings-root .p-component,
+.pa-overlay-layer .p-component,
+.pa-setting-row .p-component,
+.prompt-assistant-container .p-component {
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 1rem;
+    -webkit-font-smoothing: inherit;
+    -moz-osx-font-smoothing: inherit;
+}
+
+/* ---- 按钮 ---- */
+.pa-theme .p-button,
+.pa-settings-root .p-button,
+.pa-overlay-layer .p-button,
+.pa-setting-row .p-button,
+.prompt-assistant-container .p-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--p-button-primary-border-color);
+    border-radius: 8px;
+    background: var(--p-button-primary-background);
+    color: var(--p-button-primary-color);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.pa-theme .p-button:hover:not(:disabled),
+.pa-settings-root .p-button:hover:not(:disabled),
+.pa-overlay-layer .p-button:hover:not(:disabled),
+.pa-setting-row .p-button:hover:not(:disabled),
+.prompt-assistant-container .p-button:hover:not(:disabled) {
+    background: var(--p-button-primary-hover-background);
+    border-color: var(--p-button-primary-hover-border-color);
+    color: var(--p-button-primary-hover-color);
+}
+
+.pa-theme .p-button:disabled,
+.pa-settings-root .p-button:disabled,
+.pa-overlay-layer .p-button:disabled,
+.pa-setting-row .p-button:disabled,
+.prompt-assistant-container .p-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.pa-theme .p-button:focus-visible,
+.pa-settings-root .p-button:focus-visible,
+.pa-overlay-layer .p-button:focus-visible,
+.pa-setting-row .p-button:focus-visible,
+.prompt-assistant-container .p-button:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 1px;
+}
+
+.pa-theme .p-button .p-button-label,
+.pa-settings-root .p-button .p-button-label,
+.pa-overlay-layer .p-button .p-button-label,
+.pa-setting-row .p-button .p-button-label,
+.prompt-assistant-container .p-button .p-button-label {
+    flex: 0 1 auto;
+    font-weight: 500;
+}
+
+.pa-theme .p-button .p-button-icon,
+.pa-theme .p-button .p-button-icon-left,
+.pa-theme .p-button .p-button-icon-right,
+.pa-settings-root .p-button .p-button-icon,
+.pa-settings-root .p-button .p-button-icon-left,
+.pa-settings-root .p-button .p-button-icon-right,
+.pa-overlay-layer .p-button .p-button-icon,
+.pa-setting-row .p-button .p-button-icon,
+.prompt-assistant-container .p-button .p-button-icon {
+    font-size: 0.9rem;
+    line-height: 1;
+}
+
+/* 尺寸 / 变体 */
+.pa-theme .p-button-sm,
+.pa-settings-root .p-button-sm,
+.pa-overlay-layer .p-button-sm,
+.pa-setting-row .p-button-sm,
+.prompt-assistant-container .p-button-sm {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+}
+
+.pa-theme .p-button-icon-only,
+.pa-overlay-layer .p-button-icon-only,
+.prompt-assistant-container .p-button-icon-only {
+    width: 2.25rem;
+    padding: 0.5rem;
+}
+
+.pa-theme .p-button-secondary,
+.pa-settings-root .p-button-secondary,
+.pa-overlay-layer .p-button-secondary,
+.pa-setting-row .p-button-secondary,
+.prompt-assistant-container .p-button-secondary {
+    background: var(--p-button-secondary-background);
+    border-color: var(--p-button-secondary-background);
+    color: var(--p-button-secondary-color);
+}
+
+.pa-theme .p-button-secondary:hover:not(:disabled),
+.pa-settings-root .p-button-secondary:hover:not(:disabled),
+.pa-overlay-layer .p-button-secondary:hover:not(:disabled),
+.pa-setting-row .p-button-secondary:hover:not(:disabled),
+.prompt-assistant-container .p-button-secondary:hover:not(:disabled) {
+    background: var(--p-button-secondary-hover-background);
+    border-color: var(--p-button-secondary-hover-background);
+    color: var(--p-button-secondary-color);
+}
+
+.pa-theme .p-button-text,
+.pa-settings-root .p-button-text,
+.pa-overlay-layer .p-button-text,
+.prompt-assistant-container .p-button-text {
+    background: transparent;
+    border-color: transparent;
+    color: var(--p-button-text-primary-color);
+}
+
+.pa-theme .p-button-text:hover:not(:disabled),
+.pa-settings-root .p-button-text:hover:not(:disabled),
+.pa-overlay-layer .p-button-text:hover:not(:disabled),
+.prompt-assistant-container .p-button-text:hover:not(:disabled) {
+    background: var(--p-button-text-secondary-hover-background);
+    border-color: transparent;
+    color: var(--p-button-text-primary-color);
+}
+
+/* ---- 头部标题 / 关闭按钮 ---- */
+.pa-theme .p-dialog-title,
+.pa-settings-root .p-dialog-title,
+.pa-overlay-layer .p-dialog-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--p-dialog-header-color);
+}
+
+.pa-theme .p-dialog-header-icons,
+.pa-settings-root .p-dialog-header-icons,
+.pa-overlay-layer .p-dialog-header-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+}
+
+.pa-theme .p-dialog-header-icon,
+.pa-settings-root .p-dialog-header-icon,
+.pa-overlay-layer .p-dialog-header-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.pa-theme .p-dialog-header-icon:hover,
+.pa-settings-root .p-dialog-header-icon:hover,
+.pa-overlay-layer .p-dialog-header-icon:hover {
+    background: var(--p-surface-100);
+}
+
+/* ---- 输入框 ---- */
+.pa-theme .p-inputtext,
+.pa-settings-root .p-inputtext,
+.pa-overlay-layer .p-inputtext,
+.pa-setting-row .p-inputtext,
+.prompt-assistant-container .p-inputtext {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--p-inputtext-border-color);
+    border-radius: var(--p-inputtext-border-radius);
+    background: var(--p-inputtext-background);
+    color: var(--p-inputtext-color);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pa-theme .p-inputtext:hover,
+.pa-settings-root .p-inputtext:hover,
+.pa-overlay-layer .p-inputtext:hover,
+.pa-setting-row .p-inputtext:hover {
+    border-color: var(--p-inputtext-hover-border-color);
+}
+
+.pa-theme .p-inputtext:focus,
+.pa-settings-root .p-inputtext:focus,
+.pa-overlay-layer .p-inputtext:focus,
+.pa-setting-row .p-inputtext:focus,
+.prompt-assistant-container .p-inputtext:focus {
+    border-color: var(--p-inputtext-focus-border-color);
+    box-shadow: var(--p-inputtext-focus-ring-shadow);
+    outline: none;
+}
+
+/* ---- 下拉 / 选择 ---- */
+.pa-theme .p-dropdown,
+.pa-settings-root .p-dropdown,
+.pa-overlay-layer .p-dropdown,
+.pa-setting-row .p-dropdown {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--p-select-border-color);
+    border-radius: var(--p-select-border-radius);
+    background: var(--p-select-background);
+    color: var(--p-select-color);
+    cursor: pointer;
+}
+
+.pa-theme .p-dropdown-trigger,
+.pa-settings-root .p-dropdown-trigger,
+.pa-overlay-layer .p-dropdown-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    flex: 0 0 auto;
+    color: var(--p-text-muted-color);
+}
+
+.pa-theme .p-dropdown-item,
+.pa-overlay-layer .p-dropdown-item {
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    color: var(--p-select-option-color);
+    cursor: pointer;
+    list-style: none;
+}
+
+.pa-theme .p-dropdown-item:hover,
+.pa-overlay-layer .p-dropdown-item:hover {
+    background: var(--p-select-option-focus-background);
+    color: var(--p-select-option-focus-color);
+}
+
+.pa-theme .p-dropdown-item.p-highlight,
+.pa-overlay-layer .p-dropdown-item.p-highlight {
+    background: var(--p-select-option-selected-background);
+    color: var(--p-select-option-selected-color);
+}
+
+/* ---- 列表 / 复选框 兜底 ---- */
+.pa-overlay-layer .p-listbox,
+.pa-theme .p-listbox {
+    background: var(--p-listbox-background);
+    color: var(--p-list-item-color);
+    border: 1px solid var(--p-select-overlay-border-color);
+    border-radius: var(--p-select-overlay-border-radius);
+    padding: var(--p-list-padding);
+    margin: 0;
+    list-style: none;
+}
+
+.pa-overlay-layer .p-checkbox,
+.pa-theme .p-checkbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1px solid var(--p-checkbox-border-color);
+    border-radius: var(--p-checkbox-border-radius);
+    background: var(--p-checkbox-background);
+    cursor: pointer;
+}
+
+.pa-overlay-layer .p-checkbox.p-checkbox-checked,
+.pa-theme .p-checkbox.p-checkbox-checked {
+    background: var(--p-checkbox-checked-background);
+    border-color: var(--p-checkbox-checked-border-color);
+    color: var(--p-checkbox-icon-checked-color);
+}
+
+/* =========================================================
+   3. 统一浮层挂载层
+   ---------------------------------------------------------
+   ComfyUI 新版设置弹窗是 Reka UI 模态 Dialog：
+   打开时会给 <body> 设 pointer-events:none，并对 body 的其他子节点做 aria-hidden。
+   因此插件弹层不能再直接挂 body，而要挂到一个“位于最上层模态弹窗内部”的
+   绝对定位层里，既能接收点击/焦点，又不会触发 Reka 的「点击外部」关闭逻辑。
+   ========================================================= */
+
+.pa-overlay-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: var(--pa-overlay-layer-z-index, 9999);
+    pointer-events: none;
+    overflow: visible;
+    isolation: isolate;
+}
+
+/* 挂载层本身不拦截事件，内部浮层恢复交互 */
+.pa-overlay-layer > * {
+    pointer-events: auto;
+}
+
+/* 宿主模式：挂在带 transform 的对话框内部，用 transform 把坐标原点校正到视口左上角 */
+.pa-overlay-layer--hosted {
+    position: absolute;
+    transform-origin: 0 0;
+}
+
+/* 兼容：层内若出现遗留的 body 级布局假定，仍保持视口坐标语义 */
+.pa-overlay-layer--hosted > .settings-modal,
+.pa-overlay-layer--hosted > .pa-context-menu,
+.pa-overlay-layer--hosted > .pa-dropdown-panel,
+.pa-overlay-layer--hosted > .pa-confirm-popup,
+.pa-overlay-layer--hosted > .pa-tooltip {
+    position: fixed;
+}
+
+/* =========================================================
+   4. 设置项行容器（替代旧的 <tr>/<td class="comfy-menu-label">）
+   ---------------------------------------------------------
+   新前端 FormItem 使用 flex 布局：左侧由 Vue 渲染名称与提示，
+   右侧渲染插件返回的 DOM，因此插件不要再输出 table 结构。
+   ========================================================= */
+
+.pa-setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+}
+
+.pa-setting-row__control {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    margin-left: auto;
+}
+
+.pa-setting-row .settings-form-group,
+.pa-setting-row .float-label-container {
+    width: auto;
+    min-width: 180px;
+}
+
+.pa-setting-row .settings-form-group.horizontal {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* =========================================================
+   5. 工具类
+   ========================================================= */
+
+.pa-visually-hidden,
+.pa-theme .p-hidden-accessible,
+.pa-settings-root .p-hidden-accessible,
+.pa-setting-row .p-hidden-accessible,
+.pa-overlay-layer .p-hidden-accessible,
+.prompt-assistant-container .p-hidden-accessible {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    appearance: none !important;
+}
+
+/* =========================================================
+   6. 其余零散结构类兜底
+   ========================================================= */
+
+.pa-theme .p-button-primary,
+.pa-settings-root .p-button-primary,
+.pa-overlay-layer .p-button-primary,
+.pa-setting-row .p-button-primary,
+.prompt-assistant-container .p-button-primary {
+    background: var(--p-button-primary-background);
+    border-color: var(--p-button-primary-border-color);
+    color: var(--p-button-primary-color);
+}
+
+/* PrimeVue 的 .p-link（无边框按钮，弹窗右上角关闭按钮使用） */
+.pa-theme .p-link,
+.pa-settings-root .p-link,
+.pa-overlay-layer .p-link {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.pa-theme .p-dropdown-trigger-icon,
+.pa-overlay-layer .p-dropdown-trigger-icon {
+    font-size: 0.75rem;
+    line-height: 1;
+}
+
+/* 分裂按钮容器（旧前端由 PrimeVue 提供布局，这里补最小兜底） */
+.pa-theme .p-splitbutton,
+.pa-overlay-layer .p-splitbutton,
+.pa-setting-row .p-splitbutton {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+}
