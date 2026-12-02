@@ -19,6 +19,8 @@
 
 > Supports cloud-based LLM APIs and local Ollama models. Provides translation for prompt nodes, Markdown nodes, and node documentation; features prompt enhancement, image/video captioning, common tag collection, and history logs. An all-in-one prompt assistant plugin!
 
+> 🌱 A maintained fork of [yawiii/ComfyUI-Prompt-Assistant](https://github.com/yawiii/ComfyUI-Prompt-Assistant). The original is no longer updated and has compatibility issues on newer ComfyUI frontends; this repository keeps all original features and adds compatibility fixes. See [About this project](#-about-this-project).
+
 ## **📣 Updates**
 
 <details open>
@@ -357,19 +359,6 @@ You can add custom providers or use built-in ones.
   `Fast and unlimited quota; Note: Strict censorship may return empty results.`
 * **xFlow-API Aggregation**: [xFlow API Portal](https://api.xflow.cc/register?aff=Z063)
   `Aggregates various models (Gemini, Grok, ChatGPT...) with a single API key; no networking issues.`
-
-## **🌱 About this project**
-
-This project is a maintained fork of the original [yawiii/ComfyUI-Prompt-Assistant](https://github.com/yawiii/ComfyUI-Prompt-Assistant).
-
-The original project has not been updated for a long time and has compatibility problems on newer ComfyUI frontends (after PrimeVue was removed, plugin dialogs inside the settings panel overlap and cannot be clicked, dropdown text is duplicated, etc.). This repository keeps all original features and adds compatibility fixes plus a few small improvements.
-
-- Fixed: adapted to the new ComfyUI frontend (compatibility layer for PrimeVue variables and structural styles)
-- Fixed: plugin dialogs, dropdowns and context menus are mounted into the host overlay, restoring clicks and stacking order
-- Fixed: dropdown text shown twice on the settings page
-- Added: DeepSeek provider in the API manager
-
-Upstream is still watched; new releases there will be merged back into this project first. Design and implementation of the original project remain the work of its original author.
 
 ## **🎀 Acknowledgments**
 Special thanks to our community for V2.0.0 rule templates: Adan, CJL, Normandy

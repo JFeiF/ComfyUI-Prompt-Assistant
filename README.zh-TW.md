@@ -19,6 +19,8 @@
 
 > 支持調用雲端大模型 API、本地 Ollama 大模型。實現提示詞、Markdown 節點、節點文檔翻譯；提示詞優化、圖像反推和視頻反推；常用標籤收藏、歷史記錄等功能。是一個全能 all in one 的提示詞插件！
 
+> 🌱 本專案基於原作者 [yawiii/ComfyUI-Prompt-Assistant](https://github.com/yawiii/ComfyUI-Prompt-Assistant) 二次維護。原專案長期未更新，在新版 ComfyUI 前端存在相容性問題，本倉庫保留全部原功能並做了相容性修復與少量補充。詳見 [關於本專案](#-關於本專案)。
+
 ## **📣 更新**
 
 <details open>
@@ -365,19 +367,6 @@
   `速度快，無限額度；注意：模型有審查，如果請求內容違規，會返回空結果。並非插件 bug。最近智譜開始限制請求頻率了。`
 * **xFlow-API 聚合：**[xFlow API 申請入口](https://api.xflow.cc/register?aff=Z063)
   `提供各類模型 API 聚合（如 Gemini、nano Bannana、Grok、ChatGTP...），實現一個 APIkey 調用所有主流大模型，無需解決網絡問題；`
-
-## **🌱 關於本項目**
-
-本專案基於原作者 [yawiii/ComfyUI-Prompt-Assistant](https://github.com/yawiii/ComfyUI-Prompt-Assistant) 二次維護。
-
-原專案已較長時間未更新，在較新的 ComfyUI 前端上存在相容性問題（新版前端移除 PrimeVue 後，設定面板裡的插件彈窗層級重疊、無法點擊，下拉文字重複等）。本倉庫在原專案基礎上進行了相容性修復與少量功能補充，保留原專案全部功能。
-
-- 修復：適配新版 ComfyUI 前端（相容層補齊 PrimeVue 變數與結構樣式）
-- 修復：插件彈窗、下拉、右鍵選單統一掛載到宿主浮層，恢復可點擊與層級正確
-- 修復：設定頁下拉框重複顯示文字
-- 新增：API 管理器支援 DeepSeek 服務商
-
-仍會關注原專案更新，若原專案發布新版本，會優先合併回本專案。原專案的功能設計與實作版權歸原作者所有。
 
 ## **🎀 特別感謝以下朋友！**
 感謝群友為 V2.0.0 版本提供規則模板：阿丹、CJL、諾曼底
