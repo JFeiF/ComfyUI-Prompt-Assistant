@@ -24,6 +24,23 @@
 ## **📣 更新**
 
 <details open>
+<summary><strong>[2026-12-02] ✨V2.0.7 新增 DeepSeek 服務商與新版前端相容修復</strong></summary>
+
+**Changes:**
+* **新增內建服務商 DeepSeek**：API 管理器中「百度翻譯 / 智譜 / DeepSeek / xFlow-API聚合 / Ollama」並列，Base URL 固定為 `https://api.deepseek.com/v1`，預置 `deepseek-chat`、`deepseek-reasoner` 兩個模型，卡片內提供「開通 DeepSeek API 服務」跳轉連結。
+* **老設定自動補齊**：使用者既有設定中缺少該服務時，開啟 API 管理器會自動建立並補上預設模型，無需手動刪除設定檔。
+* **新版前端相容（ComfyUI_frontend 1.60+）**：新增 `js/css/compat.css` 相容層，把 PrimeVue 的 `--p-*` 主題變數對應到 ComfyUI 自身的主題變數（自動跟隨明暗主題），並補齊 `.p-button` / `.p-inputtext` / `.p-dialog-title` 等結構類，修復設定彈窗背景透明、按鈕無底色、輸入框無邊框的問題。
+* **統一浮層掛載層**：外掛所有彈窗、下拉面板、右鍵選單、確認氣泡、tooltip 改為掛載到 `.pa-overlay-layer`。新版前端開啟模態彈窗時會隱藏 `<body>` 的指標事件並啟用焦點陷阱，直接掛到 body 會導致外掛彈窗無法點擊、且點一下就關掉使用者的設定彈窗；現在浮層會掛到最上層彈窗內部並自動校正座標系。
+* **設定項列結構改造**：外掛自訂設定項從 `<tr>/<td class="comfy-menu-label">` 改為 `div.pa-setting-row`，適配新版設定面板的 flex 佈局，消除設定項錯位與重疊。
+
+**Fixes:**
+* **下拉框出現兩列重複文字**：設定面板裡服務選擇下拉框隱藏原生 `select` 的樣式此前只作用於 `.pa-settings-root` 內部，現改用外掛自帶的 `.pa-visually-hidden`，在任何容器內都能隱藏。
+* **彈窗層級**：`z-index` 計算新增新版彈窗（Reka UI）偵測，存在時使用相對基準 30，不存在時保持 10200 回落；遮罩、下拉、右鍵選單、清單、確認框、tooltip 的相對順序由 CSS 變數統一管理。
+
+</details>
+
+
+<details open>
 <summary><strong>[2026-04-21] 🔥 V2.0.6</strong></summary>
 
 **變更事項:**

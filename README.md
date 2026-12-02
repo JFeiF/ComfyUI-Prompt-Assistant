@@ -27,18 +27,11 @@
 ## **📣更新**
 
 <details open>
-<summary><strong>[2026-12-02] ✨V2.0.7 新增 DeepSeek 服务商</strong></summary>
+<summary><strong>[2026-12-02] ✨V2.0.7 新增 DeepSeek 服务商与新版前端兼容修复</strong></summary>
 
 **Changes:**
 * **新增内置服务商 DeepSeek**：API 管理器中「百度翻译 / 智谱 / DeepSeek / xFlow-API聚合 / Ollama」并列，Base URL 固定为 `https://api.deepseek.com/v1`，预置 `deepseek-chat`、`deepseek-reasoner` 两个模型，卡片内提供「开通 DeepSeek API 服务」跳转链接。
 * **老配置自动补齐**：用户已有配置中缺少该服务时，打开 API 管理器会自动创建并补上默认模型，无需手动删除配置文件。
-
-</details>
-
-<details>
-<summary><strong>[2026-12-02] 🔥V2.0.7 新版前端兼容修复</strong></summary>
-
-**Changes:**
 * **新版前端兼容（ComfyUI_frontend 1.60+）**：新增 `js/css/compat.css` 兼容层，把 PrimeVue 的 `--p-*` 主题变量映射到 ComfyUI 自身的主题变量上（自动跟随明暗主题），并补齐 `.p-button` / `.p-inputtext` / `.p-dialog-title` 等结构类，修复设置弹窗背景透明、按钮无底色、输入框无边框的问题。
 * **统一浮层挂载层**：插件所有弹窗、下拉面板、右键菜单、确认气泡、tooltip 改为挂载到 `.pa-overlay-layer`。新版前端打开模态弹窗时会隐藏 `<body>` 的指针事件并启用焦点陷阱，直接挂到 body 会导致插件弹窗无法点击、且点一下就关掉用户的设置弹窗；现在浮层会挂到最上层弹窗内部并自动校正坐标系，交互与旧版一致。
 * **设置项行结构改造**：插件自定义设置项从 `<tr>/<td class="comfy-menu-label">` 改为 `div.pa-setting-row`，适配新版设置面板的 flex 布局，消除设置项错位与重叠。

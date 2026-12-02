@@ -24,6 +24,23 @@
 ## **📣 업데이트**
 
 <details open>
+<summary><strong>[2026-12-02] ✨V2.0.7 DeepSeek 서비스 추가 및 최신 프론트엔드 호환 수정</strong></summary>
+
+**Changes:**
+* **DeepSeek 서비스 추가**: API 매니저에서 "바이두 번역 / 智谱 / DeepSeek / xFlow-API 집계 / Ollama"가 나란히 표시됩니다. Base URL은 `https://api.deepseek.com/v1`로 고정하고 `deepseek-chat`, `deepseek-reasoner`를 기본 제공하며 카드에서 DeepSeek 콘솔로 이동할 수 있습니다.
+* **기존 설정 자동 보완**: 설정에 해당 서비스가 없으면 API 매니저를 열 때 자동으로 생성하고 기본 모델을 추가합니다. 설정 파일을 직접 삭제할 필요가 없습니다.
+* **최신 프론트엔드 호환(ComfyUI_frontend 1.60+)**: `js/css/compat.css` 호환 레이어를 추가해 PrimeVue의 `--p-*` 테마 변수를 ComfyUI 테마 변수에 매핑하고(라이트/다크 자동 추종), `.p-button` / `.p-inputtext` / `.p-dialog-title` 등 구조 클래스를 보완했습니다. 대화상자 배경 투명, 버튼 배경 누락, 입력창 테두리 누락을 수정합니다.
+* **오버레이 레이어 통합**: 모든 대화상자, 드롭다운, 컨텍스트 메뉴, 확인 팝업, 툴팁을 `.pa-overlay-layer`에 마운트합니다. 최신 프론트엔드는 모달 대화상자가 열려 있으면 `<body>`의 포인터 이벤트를 막고 포커스 트랩을 걸기 때문에 body에 직접 붙이면 클릭이 안 되고 설정 대화상자가 닫히는 문제가 있었습니다. 이제 최상위 대화상자 내부에 배치하고 좌표계를 자동 보정합니다.
+* **설정 행 구조 개편**: 사용자 정의 설정 행을 `<tr>/<td class="comfy-menu-label">`에서 `div.pa-setting-row`로 변경해 새 설정 패널의 flex 레이아웃에 맞췄습니다. 어긋남과 겹침을 해소합니다.
+
+**Fixes:**
+* **드롭다운 텍스트 중복 표시**: 네이티브 `select` 숨김 스타일이 `.pa-settings-root` 내부에서만 적용되었습니다. 플러그인 자체 `.pa-visually-hidden`으로 바꿔 어느 컨테이너에서나 숨겨집니다.
+* **대화상자 z-index**: 새 Reka UI 대화상자를 감지하도록 추가했습니다(상대 기준 30, 없으면 10200 폴백). 마스크, 드롭다운, 컨텍스트 메뉴, 리스트박스, 확인 팝업, 툴팁 순서는 CSS 변수로 통일 관리합니다.
+
+</details>
+
+
+<details open>
 <summary><strong>[2026-04-21] 🔥 V2.0.6</strong></summary>
 
 **변경 사항:**

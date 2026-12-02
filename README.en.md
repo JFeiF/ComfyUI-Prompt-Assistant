@@ -24,6 +24,23 @@
 ## **📣 Updates**
 
 <details open>
+<summary><strong>[2026-12-02] ✨V2.0.7 DeepSeek provider and new frontend compatibility fixes</strong></summary>
+
+**Changes:**
+* **Built-in DeepSeek provider**: shown alongside "Baidu Translate / Zhipu / DeepSeek / xFlow-API / Ollama" in the API manager. The base URL is fixed to `https://api.deepseek.com/v1`, `deepseek-chat` and `deepseek-reasoner` are preset, and the card links to the DeepSeek console.
+* **Automatic completion for existing configs**: when the service is missing from a user config, opening the API manager creates it together with the default models, so there is no need to delete the config file manually.
+* **New frontend compatibility (ComfyUI_frontend 1.60+)**: added the `js/css/compat.css` compatibility layer, which maps PrimeVue `--p-*` theme variables onto ComfyUI theme variables (following light and dark themes) and fills in structural classes such as `.p-button`, `.p-inputtext` and `.p-dialog-title`. This fixes transparent dialog backgrounds, buttons without fill and inputs without borders.
+* **Unified overlay layer**: every dialog, dropdown panel, context menu, confirm popup and tooltip is now mounted into `.pa-overlay-layer`. The new frontend disables pointer events on `<body>` and enables a focus trap while a modal is open, so elements placed directly in body became unclickable and interacting with them closed the user's settings dialog. Overlays are now placed inside the topmost dialog with an automatic coordinate correction.
+* **Settings row restructure**: custom settings rows changed from `<tr>/<td class="comfy-menu-label">` to `div.pa-setting-row` to match the flex layout of the new settings panel, removing misalignment and overlapping.
+
+**Fixes:**
+* **Duplicated text in dropdowns**: hiding the native `select` only worked inside `.pa-settings-root`; it now uses the plugin's own `.pa-visually-hidden` class, which works in any container.
+* **Dialog stacking order**: z-index detection now recognizes the new Reka UI dialogs (relative base 30) and keeps the 10200 fallback. The order of masks, dropdowns, context menus, listboxes, confirm popups and tooltips is managed through CSS variables.
+
+</details>
+
+
+<details open>
 <summary><strong>[2026-04-21] 🔥 V2.0.6</strong></summary>
 
 **Changes:**
